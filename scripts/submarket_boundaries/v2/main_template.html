@@ -84,8 +84,8 @@ function paint(v,labels){
   const ring=r=>'M'+r.map(c=>f(X(c[0]))+','+f(Y(c[1]))).join('L')+'Z',dPoly=s=>(cur==='dal'&&s.pd?s.pd:s.p).map(p=>p.map(ring).join('')).join('');
   const R=D.roads.map(r=>({t:r.t,q:r.c.map(c=>[X(c[0]),Y(c[1])])})),dR=t=>R.filter(r=>r.t===t).map(r=>'M'+r.q.map(c=>f(c[0])+','+f(c[1])).join('L')).join('');
   const gF=mk('g',{}),PE=[];
-  D.subs.forEach((s,i)=>{const a=act(s);PE[i]=mk('path',{class:'sm'+(i===sel?' on':a?'':' off'),d:dPoly(s),'fill-rule':'evenodd','data-i':i,style:(i===sel||!a)?'':`fill:var(--q${s.q})`+(sel>=0?';fill-opacity:.4':'')},gF)});
-  D.subs.forEach((s,i)=>{if(act(s))gF.appendChild(PE[i])});          // active ones on top so their white borders win
+  D.subs.forEach((s,i)=>{const a=act(s);PE[i]=mk('path',{class:'sm'+(i===sel?' on':a?'':' off'),d:dPoly(s),'fill-rule':'evenodd','data-i':i,style:(i===sel||!a)?'':(sel>=0?`fill:color-mix(in srgb,var(--q${s.q}) 15%,var(--off))`:`fill:var(--q${s.q})`)},gF)});
+  D.subs.forEach((s,i)=>{if(act(s))gF.appendChild(PE[i])});if(sel>=0)gF.appendChild(PE[sel]);          // active ones on top so their white borders win
   const OL=dalOnly?(cur==='dal'?D.od:D.od0):D.oa,d2=dR(2),d1=dR(1);
   mk('path',{class:'rd r2 rdoff',d:d2});mk('path',{class:'rd r1 rdoff',d:d1});
   const cp=mk('clipPath',{id:'actclip'});mk('path',{d:OL.map(p=>ring(p[0])).join('')},cp);
@@ -107,7 +107,7 @@ function paint(v,labels){
   const pt=svg.createSVGPoint(),inFill=(i,x,y)=>{pt.x=x;pt.y=y;return PE[i].isPointInFill(pt)};
   const fs=small?9:(W<700?11.5:13),area=s=>(s.b0[2]-s.b0[0])*(s.b0[3]-s.b0[1]);
   const order=D.subs.map((s,i)=>i).filter(i=>act(D.subs[i])).sort((a,b)=>(a===sel?-1:b===sel?1:0)||(area(D.subs[a])-area(D.subs[b])));
-  order.forEach(i=>{const s=D.subs[i],on=i===sel,F=on?fs+2:fs,ax=X(s.a[0]),ay=Y(s.a[1]);
+  order.forEach(i=>{const s=D.subs[i],on=i===sel,big=s.n==='Dallas CBD',F=on?fs+2:big?fs+2.5:fs;let ax=X(s.a[0]),ay=Y(s.a[1]);
     cv.font=`700 ${F}px Arial`;const txt=(small&&s.m)||s.l,one=txt.replace(/\|/g,' ').replace(' / ','/').replace('/ ','/');
     const pw=(s.b0[2]-s.b0[0])*K*v.sc,ph=(s.b0[3]-s.b0[1])*v.sc,px=small?5:8,py=small?4:6;
     let best=null;
@@ -122,14 +122,18 @@ function paint(v,labels){
         const sc=roadHits(b)*400+Math.hypot(c[0]-mx,c[1]-my)+(lines.length>1?30:0);if(!best||sc<best.sc)best={sc,b,lines,w,h}}
       if(best&&best.sc<400)break}
     if(!best&&ax>-10&&ay>-10&&ax<W+10&&ay<H+10){   // 2) too small to hold its label: box beside it, with a leader
+      {const dS=(x,y,q)=>{const dx=q[2]-q[0],dy=q[3]-q[1],l=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((x-q[0])*dx+(y-q[1])*dy)/l));return Math.hypot(x-q[0]-u*dx,y-q[1]-u*dy)},rD=(x,y)=>{let m=1e9;for(const q of SG)m=Math.min(m,dS(x,y,q));return m};
+       if(rD(ax,ay)<6){let bst=null;const x0=X(s.b0[0]),x1=X(s.b0[2]),y0=Y(s.b0[3]),y1=Y(s.b0[1]);   // leader dot: inside the submarket, off the highways
+        for(let u=0;u<=24;u++)for(let q=0;q<=24;q++){const x=x0+(x1-x0)*u/24,y=y0+(y1-y0)*q/24;if(!inFill(i,x,y)||!inFill(i,x+2,y)||!inFill(i,x-2,y))continue;const sc=Math.min(rD(x,y),9)*12-Math.hypot(x-ax,y-ay);if(!bst||sc>bst[0])bst=[sc,x,y]}
+        if(bst){ax=bst[1];ay=bst[2]}}}
       const lines=txt.includes('|')&&pw<60?[one]:txt.split('|'),w=Math.max(...lines.map(t=>cv.measureText(t).width))+2*px,h=lines.length*(F+3)-3+2*py,g=Math.max(12,Math.min(pw,ph)/2+8);
       const off={E:[g+w/2,0],W:[-g-w/2,0],S:[0,g+h/2],N:[0,-g-h/2],SW:[-g*.7-w/2,g*.7+h/2],SE:[g*.7+w/2,g*.7+h/2],NE:[g*.7+w/2,-g*.7-h/2],NW:[-g*.7-w/2,-g*.7-h/2]};
       for(const k of [s.h,'E','W','S','N','SE','SW','NE','NW','C']){if(!k)continue;const o=off[k]||[0,0],b=[ax+o[0]-w/2,ay+o[1]-h/2,ax+o[0]+w/2,ay+o[1]+h/2,k==='C'?0:1];
         if(inside(b)&&!hit(b,3)){best={b,lines,w,h};break}}}
     if(!best)return;const b=best.b;placed.push(b);
-    if(b[4]){const bx=Math.max(b[0],Math.min(b[2],ax)),by=Math.max(b[1],Math.min(b[3],ay));mk('path',{class:'ld',d:`M${f(ax)},${f(ay)}L${f(bx)},${f(by)}`},gC);mk('circle',{class:'ldot',cx:ax,cy:ay,r:3},gC)}
+    if(b[4]){const bx=Math.max(b[0],Math.min(b[2],ax)),by=Math.max(b[1],Math.min(b[3],ay));mk('path',{class:'ld',d:`M${f(ax)},${f(ay)}L${f(bx)},${f(by)}`},gC);mk('circle',{class:'ldot',cx:ax,cy:ay,r:big?4.5:3},gC)}
     if(on)mk('rect',{class:'lbsel',x:b[0],y:b[1],width:best.w,height:best.h},gC);
-    best.lines.forEach((t,j)=>mk('text',{class:'lt'+(on?' lts':''),opacity:sel>=0&&!on?.6:1,x:(b[0]+b[2])/2,y:b[1]+py+F*.8+j*(F+3),'font-size':F},gC).textContent=t)});
+    best.lines.forEach((t,j)=>mk('text',{class:'lt'+(on?' lts':''),opacity:sel>=0&&!on?.45:1,x:(b[0]+b[2])/2,y:b[1]+py+F*.8+j*(F+3),'font-size':F},gC).textContent=t)});
   // highway shields: interstates get a shield, routes a rounded box; never on a label
   const sf=small?8.5:10,gap=Math.min(W,H)*.55,gS=mk('g',{class:'co'});let nS=0;
   D.shields.slice().sort((a,b)=>a[1]-b[1]).forEach(([name,tier,pts])=>{const mine=[];cv.font=`700 ${sf}px Arial`;const w=Math.max(cv.measureText(name).width+10,sf+12),h=sf+8;

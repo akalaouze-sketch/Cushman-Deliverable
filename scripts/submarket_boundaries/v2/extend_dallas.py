@@ -40,11 +40,33 @@ fc = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties"
 json.dump(fc, open("_grow.json", "w"))
 subprocess.run("npx -y mapshaper -i _grow.json snap snap-interval=0.0006 -simplify dp interval=250 keep-shapes -o format=geojson _grow_s.json", shell=True, check=True, capture_output=True)
 GS = {f["properties"]["n"]: sc(shape(f["geometry"]).buffer(0)).buffer(0.0004, join_style=2).buffer(-0.0008, join_style=2).buffer(0.0004, join_style=2) for f in json.load(open("_grow_s.json"))["features"]}   # heal hairline slits, drop thin spikes
+
+def resolve(G, grid=1e-4):
+    """snap every shape to one 10 m grid, then give each overlap to the smaller shape; exact on the grid, so no bleed"""
+    from shapely import set_precision
+    G = {n: set_precision(g, grid) for n, g in G.items()}; N = list(G)
+    for i, a in enumerate(N):
+        for b in N[i + 1:]:
+            if not G[a].intersects(G[b]): continue
+            o = G[a].intersection(G[b])
+            if o.area == 0: continue
+            big = a if G[a].area > G[b].area else b
+            G[big] = set_precision(G[big].difference(o), grid)
+    return G
+GU = resolve({n: un(g.intersection(RB)) for n, g in GS.items()})   # in plain lon/lat, so the 4-decimal output stays exact
+_U = unary_union(list(GU.values()))                     # small gaps left by the simplification go to a neighbour
+for _p in getattr(_U, "geoms", [_U]):
+    for _h in _p.interiors:
+        _hp = Polygon(_h)
+        if _hp.area > 1e-5: continue
+        _nb = max(GU, key=lambda m: GU[m].buffer(1e-5).intersection(_hp.exterior).length)
+        GU[_nb] = unary_union([GU[_nb], _hp.buffer(1e-6)]).buffer(0)
+GU = resolve(GU)
 for s in S:
     if not s["d"]: continue
-    g = GS[s["n"]]
-    ps = [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and p.area > 3e-4]
-    s["pd"] = [[rnd(r) for r in [p.exterior] + list(p.interiors)] for p in (un(p) for p in ps)]
+    g = GU[s["n"]]
+    ps = [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and (p.area > 3e-4 / K or 4 * math.pi * p.area / p.length ** 2 > 0.08)]   # drop hairline slivers only
+    s["pd"] = [[rnd(r) for r in [p.exterior] + list(p.interiors)] for p in ps]
 u = un(unary_union([GS[n] for n in DAL]).buffer(0.0004).buffer(-0.0004))
 d["od"] = [[rnd(r) for r in [p.exterior] + [h for h in p.interiors if Polygon(h).area > 1e-5]] for p in getattr(u, "geoms", [u]) if p.area > 1e-4]
 d["frame"] = [round(xL / K, 4), cut, round(xR / K, 4), round(yT, 4)]
