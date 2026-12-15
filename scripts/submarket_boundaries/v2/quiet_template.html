@@ -6,7 +6,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1520);--ink:light-dark(#14202e,#e8edf1);--mute:light-dark(#5c6672,#9aa7b3);--line:light-dark(#dfe5ec,#243342);
 --sea:light-dark(#f7f8fa,#0c1620);--off:light-dark(#eef0f3,#121d28);--offedge:light-dark(#f7f8fa,#0c1620);--q0:light-dark(#e4eef9,#1a2f46);--q1:light-dark(#d0e1f3,#1f3851);--q2:light-dark(#bbd3ec,#25415d);--q3:light-dark(#a6c4e4,#2b4b69);--q4:light-dark(#91b5dc,#325575);--q5:light-dark(#7ca5d2,#395f82);--road:light-dark(#7d8a99,#8494a6);--roadoff:light-dark(#d3d8de,#2a3746);--sel:light-dark(#042743,#f2f7fc);--selroad:light-dark(#fff,#0b1520);
 --b0:light-dark(#e8f0fa,#13263b);--b1:light-dark(#d3e3f5,#182f49);--b2:light-dark(#bfd5ee,#1d3958);--b3:light-dark(#a6cbe3,#1f4a66);--b4:light-dark(#b5c1e8,#2b3f70);--b5:light-dark(#94b6e0,#285080);--b6:light-dark(#7fa8cc,#2c6088);--b7:light-dark(#6f9ad6,#3566a3);--b8:light-dark(#5687c6,#3d73b0);--b9:light-dark(#3f74b5,#4a84c6);
---olc:light-dark(#6d849d,#7f93a8);--airf:light-dark(#fff8e6,#2a2616);--lab:light-dark(#0a2540,#e8f0f8);--labt:light-dark(#fff,#0a2540);--halo:light-dark(rgba(255,255,255,.85),rgba(12,22,32,.85));--teal:#0093ad;--pill:light-dark(#fff,#13212e)}
+--sep:light-dark(#7b93ad,#6d8299);--olc:light-dark(#6d849d,#7f93a8);--airf:light-dark(#fff8e6,#2a2616);--lab:light-dark(#0a2540,#e8f0f8);--labt:light-dark(#fff,#0a2540);--halo:light-dark(rgba(255,255,255,.85),rgba(12,22,32,.85));--teal:#0093ad;--pill:light-dark(#fff,#13212e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif;overflow-x:clip}
@@ -19,14 +19,14 @@ select{font:16px Arial,sans-serif;min-height:42px;padding:0 10px;border:1px soli
 select:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
 #wrap{position:relative;border:1px solid var(--line);background:var(--sea);width:min(100%,calc(80vh*1.3));aspect-ratio:1.3;margin:0 auto;overflow:hidden}
 svg{display:block;width:100%;height:100%}
-.sm{stroke:var(--edge);stroke-width:var(--bw,1.5);stroke-linejoin:round;cursor:pointer}
+.sm{stroke:var(--sep);stroke-width:var(--bw,1);stroke-linejoin:round;cursor:pointer}
 .sm.off{fill:var(--off);stroke:var(--offedge)}
 .sm.on{fill:var(--sel)}
 .sm.hov{stroke:var(--teal);stroke-width:2.5}
 .ol{fill:none;stroke:var(--olc);stroke-width:var(--ow,1.1);stroke-linejoin:round;pointer-events:none}
 .selol{fill:none;stroke:var(--edge);stroke-width:3;stroke-linejoin:round;pointer-events:none}
 .rd{fill:none;stroke:var(--road);stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.r1{stroke-width:var(--r1,1.4)}.r2{stroke-width:var(--r2,2)}
+.r1{stroke-width:var(--r1,1.4)}.r2{stroke-width:var(--r2,1)}
 .air{fill:var(--airf);stroke:var(--olc);stroke-width:1.6;stroke-linejoin:round;pointer-events:none}.airt{fill:var(--road);font-weight:700;text-anchor:middle;paint-order:stroke;stroke:var(--airf);stroke-width:3px;stroke-linejoin:round}
 .rdoff{stroke:var(--roadoff)}.rdsel{stroke:var(--selroad)}
 .co{pointer-events:none;font-family:Arial,Helvetica,sans-serif}
@@ -44,11 +44,11 @@ small{display:block;margin:10px auto 0;font-size:12px;color:var(--mute);max-widt
 <header><h1><span>Office submarkets</span><b id="ttl">Dallas market overview</b></h1>
 <label for="pick">View<select id="pick"></select></label></header>
 <div id="wrap"><svg id="map" role="img" aria-label="Map of Dallas/Fort Worth office submarkets"></svg><button id="back" type="button"></button><div id="tip"></div></div>
-<small>Submarkets follow the Cushman &amp; Wakefield MarketBeat Office Q3 2026 submarket map. Simplified locator map: a border that runs along a highway is drawn on that highway and the rest are straightened. Gray lines are the interstates (Census TIGER 2024). The Dallas view stops at I-30.</small>
+<small>Submarkets follow the Cushman &amp; Wakefield MarketBeat Office Q3 2026 submarket map. Simplified locator map: a border that runs along a highway is drawn on that highway and the rest are straightened. Gray lines are the interstates, US 75 and the Dallas North Tollway (Census TIGER 2024). The Dallas view stops at I-30.</small>
 </main>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>{
-const D=JSON.parse(document.getElementById('data').textContent);D.roads=D.roads.filter(r=>r.t===1);D.shields=D.shields.filter(s=>s[1]===1);
+const D=JSON.parse(document.getElementById('data').textContent);const KEEP=['75','DNT'];D.roads=D.roads.filter(r=>r.t===1||KEEP.includes(r.n));D.shields=D.shields.filter(s=>s[1]===1||KEEP.includes(s[0]));
 const NS='http://www.w3.org/2000/svg',svg=document.getElementById('map'),wrap=document.getElementById('wrap'),tip=document.getElementById('tip'),pick=document.getElementById('pick'),back=document.getElementById('back'),ttl=document.getElementById('ttl');
 const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const K=Math.cos(32.9*Math.PI/180),BOX=D.box,NAME={dfw:'Dallas/Fort Worth overview',dal:'Dallas market overview'};
@@ -59,6 +59,7 @@ const bb=ps=>{let b=[1e9,1e9,-1e9,-1e9];ps.forEach(p=>p[0].forEach(([x,y])=>{b=[
 const un=(a,s)=>[Math.min(a[0],s.b[0]),Math.min(a[1],s.b[1]),Math.max(a[2],s.b[2]),Math.max(a[3],s.b[3])];
 D.subs.forEach(s=>{s.b=bb(s.p);s.b0=bb([s.p[0]])});
 const ALL=D.subs.reduce(un,[1e9,1e9,-1e9,-1e9]),DAL=D.subs.filter(s=>s.d).reduce(un,[1e9,1e9,-1e9,-1e9]);DAL[1]=D.cut;
+const PX=.006,RATIO=((DAL[2]-DAL[0])*K*(1+2*PX))/((DAL[3]-D.cut)*(1+PX));wrap.style.aspectRatio=RATIO;wrap.style.width=`min(100%,calc(80vh*${RATIO.toFixed(3)}))`;document.querySelector('header').style.width=wrap.style.width;
 const cv=document.createElement('canvas').getContext('2d');
 const CBD=D.subs.find(s=>s.n==='Dallas CBD');
 // airports: the two gaps inside the metro outline; highlighted only on a submarket page that has one in frame
@@ -72,16 +73,15 @@ function clampV(v){const hw=W/(2*K*v.sc),hh=H/(2*v.sc);
   v.cy=(2*hh>=BOX[3]-BOX[1])?(BOX[1]+BOX[3])/2:Math.max(BOX[1]+hh,Math.min(BOX[3]-hh,v.cy));return v}
 function target(){
   if(cur==='dfw')return clampV(fit(ALL,.96));
-  // Dallas view: the CBD sits where it does on the HPI map (65.5% across, 91.5% down), at the largest scale that keeps every Dallas submarket in frame
-  const c=CBD.a,fx=.655,fy=.915,pd=.02,sc=Math.min((fx-pd)*W/((c[0]-DAL[0])*K),(1-fx-pd)*W/((DAL[2]-c[0])*K),(fy-pd)*H/(DAL[3]-c[1]));
-  const dal={sc,cx:c[0]+(.5-fx)*W/(K*sc),cy:c[1]-(.5-fy)*H/sc};
-  if(cur==='dal')return clampV(dal);
+  // Dallas view: the frame is cut to the Dallas submarkets on both sides and the top, and to I-30 at the bottom
+  const dal={sc:Math.min(W/((DAL[2]-DAL[0])*K*(1+2*PX)),H/((DAL[3]-D.cut)*(1+PX))),cx:(DAL[0]+DAL[2])/2};dal.cy=D.cut+H/(2*dal.sc);
+  if(cur==='dal')return dal;
   // every submarket zooms the same way: it fills about 60% of the frame, held between 1.35x and 3.6x of the Dallas view
   const b=D.subs[cur].b,v=fit(b,.6),lo=dal.sc*1.35,hi=dal.sc*3.6;v.sc=Math.min(Math.max(v.sc,lo),hi,fit(b,.86).sc);return clampV(v)}
 function paint(v,labels){
   const small=W<430,X=x=>W/2+(x-v.cx)*K*v.sc,Y=y=>H/2-(y-v.cy)*v.sc,f=n=>n.toFixed(1),sel=isSub()?cur:-1,dalOnly=parent()==='dal',act=s=>!dalOnly||s.d;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.replaceChildren();
-  wrap.style.setProperty('--bw',small?1:1.5);wrap.style.setProperty('--r1',small?2:3);wrap.style.setProperty('--r2',small?1.3:2);wrap.style.setProperty('--ow',small?1.2:1.6);
+  wrap.style.setProperty('--bw',small?.8:1);wrap.style.setProperty('--r1',small?2:3);wrap.style.setProperty('--r2',small?.8:1);wrap.style.setProperty('--ow',small?1.2:1.6);
   const ring=r=>'M'+r.map(c=>f(X(c[0]))+','+f(Y(c[1]))).join('L')+'Z',dPoly=s=>s.p.map(p=>p.map(ring).join('')).join('');
   const R=D.roads.map(r=>({t:r.t,q:r.c.map(c=>[X(c[0]),Y(c[1])])})),dR=t=>R.filter(r=>r.t===t).map(r=>'M'+r.q.map(c=>f(c[0])+','+f(c[1])).join('L')).join('');
   const gF=mk('g',{}),PE=[];
@@ -135,7 +135,7 @@ function paint(v,labels){
   const sf=small?8.5:10,gap=Math.min(W,H)*.55,gS=mk('g',{class:'co'});let nS=0;
   D.shields.slice().sort((a,b)=>a[1]-b[1]).forEach(([name,tier,pts])=>{const mine=[];cv.font=`700 ${sf}px Arial`;const w=Math.max(cv.measureText(name).width+10,sf+12),h=sf+8;
     pts.map(p=>[X(p[0]),Y(p[1])]).filter(p=>p[0]>w&&p[1]>h&&p[0]<W-w&&p[1]<H-h).sort((p,q)=>Math.hypot(p[0]-W/2,p[1]-H/2)-Math.hypot(q[0]-W/2,q[1]-H/2)).forEach(p=>{
-      if(mine.length>=1||nS>=6||mine.some(m=>Math.hypot(m[0]-p[0],m[1]-p[1])<gap))return;const b=[p[0]-w/2,p[1]-h/2,p[0]+w/2,p[1]+h/2];if(hit(b,6))return;
+      if(mine.length>=1||nS>=8||mine.some(m=>Math.hypot(m[0]-p[0],m[1]-p[1])<gap))return;const b=[p[0]-w/2,p[1]-h/2,p[0]+w/2,p[1]+h/2];if(hit(b,6))return;
       nS++;placed.push(b);mine.push(p);
       if(tier===1){const l=b[0],r=b[2],t=b[1],m=p[0],bt=b[3]+2;mk('path',{class:'pill',d:`M${f(l)},${f(t+1)}Q${f(m)},${f(t-3)} ${f(r)},${f(t+1)}L${f(r)},${f(t+h*.5)}Q${f(r)},${f(bt-2)} ${f(m)},${f(bt)}Q${f(l)},${f(bt-2)} ${f(l)},${f(t+h*.5)}Z`},gS)}
       else mk('rect',{class:'pill',x:b[0],y:b[1],width:w,height:h,rx:h/2},gS);
