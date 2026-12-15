@@ -79,7 +79,7 @@ function paint(v,labels){
   const ring=r=>'M'+r.map(c=>f(X(c[0]))+','+f(Y(c[1]))).join('L')+'Z',dPoly=s=>s.p.map(p=>p.map(ring).join('')).join('');
   const R=D.roads.map(r=>({t:r.t,q:r.c.map(c=>[X(c[0]),Y(c[1])])})),dR=t=>R.filter(r=>r.t===t).map(r=>'M'+r.q.map(c=>f(c[0])+','+f(c[1])).join('L')).join('');
   const gF=mk('g',{}),PE=[];
-  D.subs.forEach((s,i)=>{const a=act(s);PE[i]=mk('path',{class:'sm'+(i===sel?' on':a?'':' off'),d:dPoly(s),'fill-rule':'evenodd','data-i':i,style:(i===sel||!a)?'':`fill:var(--b${s.s})`+(sel>=0?';fill-opacity:.5':'')},gF)});
+  D.subs.forEach((s,i)=>{const a=act(s);PE[i]=mk('path',{class:'sm'+(i===sel?' on':a?'':' off'),d:dPoly(s),'fill-rule':'evenodd','data-i':i,style:(i===sel||!a)?'':`fill:var(--b${s.s})`+(sel>=0?';fill-opacity:.28':'')},gF)});
   D.subs.forEach((s,i)=>{if(act(s))gF.appendChild(PE[i])});          // active ones on top so their white borders win
   const OL=dalOnly?D.od:D.oa,d2=dR(2),d1=dR(1);
   mk('path',{class:'rd r2 rdoff',d:d2});mk('path',{class:'rd r1 rdoff',d:d1});
