@@ -4,7 +4,7 @@
 <meta name="claude:search" content="An interactive map of the Dallas/Fort Worth office submarkets from the Cushman and Wakefield MarketBeat. The first view shows all of DFW; the Dallas market overview shows the Dallas submarkets north of I-30 with the rest greyed out. Choosing a submarket zooms in, turns it navy and fades the others, with the main interstates and state highways for orientation.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1520);--ink:light-dark(#14202e,#e8edf1);--mute:light-dark(#5c6672,#9aa7b3);--line:light-dark(#dfe5ec,#243342);
---sea:light-dark(#f7f8fa,#0c1620);--off:light-dark(#eef0f3,#121d28);--offedge:light-dark(#f7f8fa,#0c1620);--q0:light-dark(#e4eef9,#1a2f46);--q1:light-dark(#d0e1f3,#1f3851);--q2:light-dark(#bbd3ec,#25415d);--q3:light-dark(#a6c4e4,#2b4b69);--q4:light-dark(#91b5dc,#325575);--q5:light-dark(#7ca5d2,#395f82);--road:light-dark(#7d8a99,#8494a6);--roadoff:light-dark(#7d8a99,#8494a6);--sel:light-dark(#042743,#f2f7fc);--selroad:light-dark(#fff,#0b1520);
+--sea:light-dark(#f7f8fa,#0c1620);--off:light-dark(#eef0f3,#121d28);--offedge:light-dark(#f7f8fa,#0c1620);--q0:light-dark(#e4eef9,#1a2f46);--q1:light-dark(#d0e1f3,#1f3851);--q2:light-dark(#bbd3ec,#25415d);--q3:light-dark(#a6c4e4,#2b4b69);--q4:light-dark(#91b5dc,#325575);--q5:light-dark(#7ca5d2,#395f82);--road:light-dark(#7d8a99,#8494a6);--roadoff:light-dark(#7d8a99,#8494a6);--road2:light-dark(#98a4b1,#6f8093);--sel:light-dark(#042743,#f2f7fc);--selroad:light-dark(#fff,#0b1520);
 --b0:light-dark(#e8f0fa,#13263b);--b1:light-dark(#d3e3f5,#182f49);--b2:light-dark(#bfd5ee,#1d3958);--b3:light-dark(#a6cbe3,#1f4a66);--b4:light-dark(#b5c1e8,#2b3f70);--b5:light-dark(#94b6e0,#285080);--b6:light-dark(#7fa8cc,#2c6088);--b7:light-dark(#6f9ad6,#3566a3);--b8:light-dark(#5687c6,#3d73b0);--b9:light-dark(#3f74b5,#4a84c6);
 --sep:light-dark(#fff,#0c1620);--olc:light-dark(#6d849d,#7f93a8);--airf:light-dark(#fff8e6,#2a2616);--lab:light-dark(#0a2540,#e8f0f8);--labt:light-dark(#fff,#0a2540);--halo:light-dark(rgba(255,255,255,.85),rgba(12,22,32,.85));--teal:#0093ad;--pill:light-dark(#fff,#13212e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -26,9 +26,9 @@ svg{display:block;width:100%;height:100%}
 .ol{fill:none;stroke:var(--olc);stroke-width:var(--ow,1.1);stroke-linejoin:round;pointer-events:none}
 .selol{fill:none;stroke:var(--edge);stroke-width:3;stroke-linejoin:round;pointer-events:none}
 .rd{fill:none;stroke:var(--road);stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.r1{stroke-width:var(--r1,1.4)}.r2{stroke-width:var(--r2,1)}
+.r1{stroke-width:var(--r1,2.6)}.r2{stroke-width:var(--r2,2.2);stroke:var(--road2)}
 .air{fill:var(--airf);stroke:var(--olc);stroke-width:1.6;stroke-linejoin:round;pointer-events:none}.airt{fill:var(--road);font-weight:700;text-anchor:middle;paint-order:stroke;stroke:var(--airf);stroke-width:3px;stroke-linejoin:round}
-.rdoff{stroke:var(--roadoff)}.rdsel{stroke:var(--selroad)}
+.rdoff{stroke:var(--roadoff)}.rdoff.r2{stroke:var(--road2)}.rd.rdsel{stroke:var(--selroad)}.rdsel{stroke:var(--selroad)}
 .co{pointer-events:none;font-family:Arial,Helvetica,sans-serif}
 .lt{fill:var(--lab);font-weight:700;text-anchor:middle;paint-order:stroke;stroke:var(--halo);stroke-width:3px;stroke-linejoin:round}
 .lbsel{fill:var(--labt)}.lts{fill:var(--sel);stroke:none}
@@ -44,7 +44,6 @@ small{display:block;margin:10px auto 0;font-size:12px;color:var(--mute);max-widt
 <header><h1><span>Office submarkets</span><b id="ttl">Dallas market overview</b></h1>
 <label for="pick">View<select id="pick"></select></label></header>
 <div id="wrap"><svg id="map" role="img" aria-label="Map of Dallas/Fort Worth office submarkets"></svg><button id="back" type="button"></button><div id="tip"></div></div>
-<small>Submarkets follow the Cushman &amp; Wakefield MarketBeat Office Q3 2026 submarket map. Simplified locator map: a border that runs along a highway is drawn on that highway and the rest are straightened. Gray lines are the interstates, US 75 and the Dallas North Tollway (Census TIGER 2024). The Dallas view stops at I-30.</small>
 </main>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>{
@@ -81,13 +80,13 @@ function target(){
 function paint(v,labels){
   const small=W<430,X=x=>W/2+(x-v.cx)*K*v.sc,Y=y=>H/2-(y-v.cy)*v.sc,f=n=>n.toFixed(1),sel=isSub()?cur:-1,dalOnly=parent()==='dal',act=s=>!dalOnly||s.d;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.replaceChildren();
-  wrap.style.setProperty('--bw',small?1.5:2.2);wrap.style.setProperty('--r1',small?2:3);wrap.style.setProperty('--r2',small?.8:1);wrap.style.setProperty('--ow',small?1.2:1.6);
-  const ring=r=>'M'+r.map(c=>f(X(c[0]))+','+f(Y(c[1]))).join('L')+'Z',dPoly=s=>(dalOnly&&s.pd?s.pd:s.p).map(p=>p.map(ring).join('')).join('');
+  wrap.style.setProperty('--bw',small?1.5:2.2);wrap.style.setProperty('--r1',small?1.8:2.6);wrap.style.setProperty('--r2',small?1.5:2.2);wrap.style.setProperty('--ow',small?1.2:1.6);
+  const ring=r=>'M'+r.map(c=>f(X(c[0]))+','+f(Y(c[1]))).join('L')+'Z',dPoly=s=>(cur==='dal'&&s.pd?s.pd:s.p).map(p=>p.map(ring).join('')).join('');
   const R=D.roads.map(r=>({t:r.t,q:r.c.map(c=>[X(c[0]),Y(c[1])])})),dR=t=>R.filter(r=>r.t===t).map(r=>'M'+r.q.map(c=>f(c[0])+','+f(c[1])).join('L')).join('');
   const gF=mk('g',{}),PE=[];
   D.subs.forEach((s,i)=>{const a=act(s);PE[i]=mk('path',{class:'sm'+(i===sel?' on':a?'':' off'),d:dPoly(s),'fill-rule':'evenodd','data-i':i,style:(i===sel||!a)?'':`fill:var(--q${s.q})`+(sel>=0?';fill-opacity:.4':'')},gF)});
   D.subs.forEach((s,i)=>{if(act(s))gF.appendChild(PE[i])});          // active ones on top so their white borders win
-  const OL=dalOnly?D.od:D.oa,d2=dR(2),d1=dR(1);
+  const OL=dalOnly?(cur==='dal'?D.od:D.od0):D.oa,d2=dR(2),d1=dR(1);
   mk('path',{class:'rd r2 rdoff',d:d2});mk('path',{class:'rd r1 rdoff',d:d1});
   const cp=mk('clipPath',{id:'actclip'});mk('path',{d:OL.map(p=>ring(p[0])).join('')},cp);
   mk('path',{class:'ol',d:OL.map(p=>p.map(ring).join('')).join('')});
