@@ -20,7 +20,7 @@ Whole metro only, hover for a name, click or dropdown to highlight one submarket
 
 ## v3.1: two overviews (current `index.html`)
 - Dropdown: `Dallas/Fort Worth overview` (default, all 20 submarkets), `Dallas market overview`, then the
-  13 Dallas submarkets in HPI order, then Southwest Dallas, Mid Cities and the Fort Worth submarkets.
+  13 Dallas submarkets in HPI order plus Mid Cities, then Southwest Dallas and the Fort Worth submarkets.
 - `Dallas market overview` is the default and first option; the CBD is pinned 65.5% across and 91.5% down the frame, as on the HPI map, which puts the bottom edge at about I-30;
 - On a submarket page, an airport in frame (DFW Airport, Love Field) is filled cream and labelled; the overviews leave airports plain.
 - Dallas view: the 13 Dallas submarkets are

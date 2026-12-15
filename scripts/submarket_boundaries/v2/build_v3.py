@@ -6,8 +6,8 @@ ll, R, names_src, out = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]
 NAMES = [f["properties"]["submarket"] for f in names_src["features"]]
 # Dallas view: HPI report order (CBD first, then north), MarketBeat names. The rest are only on the DFW map.
 DALLAS = ["Dallas CBD", "Uptown/Turtle Creek", "North Central Expressway", "Preston Center", "Far North Dallas", "LBJ Freeway", "Richardson/Plano",
-          "Legacy/Frisco", "Las Colinas", "West Love Field", "Lewisville/Carrollton", "Southlake/Westlake", "Deep Ellum/East Dallas"]
-OTHER = ["Southwest Dallas", "Mid Cities", "Fort Worth CBD", "North Fort Worth", "East Fort Worth", "West Fort Worth", "South Fort Worth"]
+          "Legacy/Frisco", "Las Colinas", "West Love Field", "Lewisville/Carrollton", "Southlake/Westlake", "Deep Ellum/East Dallas", "Mid Cities"]
+OTHER = ["Southwest Dallas", "Fort Worth CBD", "North Fort Worth", "East Fort Worth", "West Fort Worth", "South Fort Worth"]
 ORDER = DALLAS + OTHER
 CUT = 32.742                                              # Dallas view shows nothing south of I-30
 SHORT = {"Dallas CBD": "CBD", "Uptown/Turtle Creek": "Uptown", "North Central Expressway": "North Central|Expressway", "Far North Dallas": "Far North|Dallas",
