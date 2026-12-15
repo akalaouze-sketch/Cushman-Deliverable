@@ -22,7 +22,7 @@ Whole metro only, hover for a name, click or dropdown to highlight one submarket
 Modeled on the HPI Q3 2026 Dallas report map. Dallas side only: 14 of the 20 C&W submarkets (the five
 Fort Worth ones and Mid Cities are left out). Dropdown is `Market overview` then the submarkets in HPI
 order (CBD first, then north); Deep Ellum/East Dallas and Southwest Dallas, which HPI does not cover, go last.
-- Each submarket has its own blue shade (7-step ramp, neighbours at least 2 steps apart).
+- Blue shades: 9 blues, at most 2 submarkets per shade; `build_v3.py` scores every pair by colour difference weighted by closeness, so look-alike shades end up at least about 9 km apart.
 - Highways: interstates (3 px) and ten main routes (2 px): US 75, DNT, PGBT, SH 121, 183, 114, 360,
   US 67, 175, 80. Built by `roads3.py` from TIGER names over a box wider than any view, so every line
   runs to another highway or the frame (`open ends: []`). Borders are re-snapped to this network.

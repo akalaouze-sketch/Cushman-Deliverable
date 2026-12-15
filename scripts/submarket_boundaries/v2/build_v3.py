@@ -15,23 +15,31 @@ HINT = {"Dallas CBD": "SW", "Uptown/Turtle Creek": "E", "North Central Expresswa
 G = {NAMES[int(k)]: shape(v) for k, v in ll.items()}
 G = {n: G[n] for n in ORDER}
 # shades: neighbours never share one, and are pushed apart on the ramp
-NS = 7; adj = {a: [b for b in ORDER if b != a and G[a].buffer(0.002).intersects(G[b])] for a in ORDER}
+# shades: 9 blues (darkest is the cap). Look-alike shades are pushed as far apart on the map as possible:
+# every pair is scored by colour difference weighted by closeness, neighbours hardest of all.
+PAL = ["#e1ecf9", "#cfe0f4", "#bdd4ee", "#a5c9e4", "#b3c2e6", "#92b4df", "#7da7cd", "#6b97d1", "#4f82c0"]
+NS = len(PAL); rgb = [np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float) for c in PAL]
+dE = [[float(np.linalg.norm(rgb[i] - rgb[j])) for j in range(NS)] for i in range(NS)]
+adj = {a: [b for b in ORDER if b != a and G[a].buffer(0.002).intersects(G[b])] for a in ORDER}
+km = lambda a, b: G[a].distance(G[b]) * 100
+W = {(a, b): (60 if b in adj[a] else min(60, 1500 / (km(a, b) + 3) ** 2)) for a in ORDER for b in ORDER if a < b}
 import random
-random.seed(7); best = None
+random.seed(11); best = None
 def score(sh):
-    d = [abs(sh[x] - sh[y]) for x in ORDER for y in adj[x] if x < y]; used = [list(sh.values()).count(k) for k in range(NS)]
-    return sum(min(v, 3) for v in d) - 500 * sum(v == 0 for v in d) - 40 * sum(v == 1 for v in d) - 3 * sum((u - 2) ** 2 for u in used), used
-for rs in range(300):
+    used = [list(sh.values()).count(k) for k in range(NS)]
+    return sum(w * min(dE[sh[a]][sh[b]], 70) for (a, b), w in W.items()) - 4000 * sum(dE[sh[a]][sh[b]] < 28 for a in ORDER for b in adj[a] if a < b) - 5000 * sum(max(0, u - 2) for u in used) - 300 * sum(u == 0 for u in used), used
+for rs in range(400):
     sh = {n: random.randrange(NS) for n in ORDER}; cur = score(sh)[0]; moved = True
     while moved:
         moved = False
         for n in ORDER:
             for k in range(NS):
                 old = sh[n]; sh[n] = k; v = score(sh)[0]
-                if v > cur: cur = v; moved = True
+                if v > cur + 1e-9: cur = v; moved = True
                 else: sh[n] = old
     if best is None or cur > best[0]: best = (cur, dict(sh), score(sh)[1])
-shade, used = best[1], best[2]; print("min neighbour step", min(abs(shade[x] - shade[y]) for x in ORDER for y in adj[x]))
+shade, used = best[1], best[2]
+print("closest look-alikes:", sorted([(round(dE[shade[a]][shade[b]]), round(km(a, b)), a, b) for (a, b) in W if dE[shade[a]][shade[b]] < 30])[:8])
 subs = []
 for n in ORDER:
     g = G[n]; parts = sorted(getattr(g, "geoms", [g]), key=lambda p: -p.area)
