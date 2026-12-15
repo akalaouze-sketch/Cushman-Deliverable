@@ -6,7 +6,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1520);--ink:light-dark(#14202e,#e8edf1);--mute:light-dark(#5c6672,#9aa7b3);--line:light-dark(#dfe5ec,#243342);
 --sea:light-dark(#f7f8fa,#0c1620);--off:light-dark(#eef0f3,#121d28);--offedge:light-dark(#f7f8fa,#0c1620);--q0:light-dark(#e4eef9,#1a2f46);--q1:light-dark(#d0e1f3,#1f3851);--q2:light-dark(#bbd3ec,#25415d);--q3:light-dark(#a6c4e4,#2b4b69);--q4:light-dark(#91b5dc,#325575);--q5:light-dark(#7ca5d2,#395f82);--road:light-dark(#7d8a99,#8494a6);--roadoff:light-dark(#d3d8de,#2a3746);--sel:light-dark(#042743,#f2f7fc);--selroad:light-dark(#fff,#0b1520);
 --b0:light-dark(#e8f0fa,#13263b);--b1:light-dark(#d3e3f5,#182f49);--b2:light-dark(#bfd5ee,#1d3958);--b3:light-dark(#a6cbe3,#1f4a66);--b4:light-dark(#b5c1e8,#2b3f70);--b5:light-dark(#94b6e0,#285080);--b6:light-dark(#7fa8cc,#2c6088);--b7:light-dark(#6f9ad6,#3566a3);--b8:light-dark(#5687c6,#3d73b0);--b9:light-dark(#3f74b5,#4a84c6);
---sep:light-dark(#7b93ad,#6d8299);--olc:light-dark(#6d849d,#7f93a8);--airf:light-dark(#fff8e6,#2a2616);--lab:light-dark(#0a2540,#e8f0f8);--labt:light-dark(#fff,#0a2540);--halo:light-dark(rgba(255,255,255,.85),rgba(12,22,32,.85));--teal:#0093ad;--pill:light-dark(#fff,#13212e)}
+--sep:light-dark(#fff,#0c1620);--olc:light-dark(#6d849d,#7f93a8);--airf:light-dark(#fff8e6,#2a2616);--lab:light-dark(#0a2540,#e8f0f8);--labt:light-dark(#fff,#0a2540);--halo:light-dark(rgba(255,255,255,.85),rgba(12,22,32,.85));--teal:#0093ad;--pill:light-dark(#fff,#13212e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif;overflow-x:clip}
@@ -81,7 +81,7 @@ function target(){
 function paint(v,labels){
   const small=W<430,X=x=>W/2+(x-v.cx)*K*v.sc,Y=y=>H/2-(y-v.cy)*v.sc,f=n=>n.toFixed(1),sel=isSub()?cur:-1,dalOnly=parent()==='dal',act=s=>!dalOnly||s.d;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.replaceChildren();
-  wrap.style.setProperty('--bw',small?.8:1);wrap.style.setProperty('--r1',small?2:3);wrap.style.setProperty('--r2',small?.8:1);wrap.style.setProperty('--ow',small?1.2:1.6);
+  wrap.style.setProperty('--bw',small?1.5:2.2);wrap.style.setProperty('--r1',small?2:3);wrap.style.setProperty('--r2',small?.8:1);wrap.style.setProperty('--ow',small?1.2:1.6);
   const ring=r=>'M'+r.map(c=>f(X(c[0]))+','+f(Y(c[1]))).join('L')+'Z',dPoly=s=>s.p.map(p=>p.map(ring).join('')).join('');
   const R=D.roads.map(r=>({t:r.t,q:r.c.map(c=>[X(c[0]),Y(c[1])])})),dR=t=>R.filter(r=>r.t===t).map(r=>'M'+r.q.map(c=>f(c[0])+','+f(c[1])).join('L')).join('');
   const gF=mk('g',{}),PE=[];
