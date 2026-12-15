@@ -28,7 +28,8 @@ Whole metro only, hover for a name, click or dropdown to highlight one submarket
 - Labels sit inside the submarket at the spot nearest its middle that is clear of highways; a
   submarket too small for its label gets the box beside it with a leader. No PGBT shield.
 - Selected: navy, white outline, the rest at half strength.
-- 10 blues, look-alikes never adjacent and never within 7 km.
+- 10 blues, exactly two submarkets per shade, assigned by simulated annealing on (colour likeness x closeness); neighbours differ clearly and same-shade pairs sit 6 to 49 km apart.
+- The Lewisville Lake notch (outside every submarket in the MarketBeat map, about 47 sq km) is filled into Lewisville/Carrollton for a clean edge.
 - Check against the MarketBeat trace (`dfw_labels_filled.npy`): 98.6% of the area is in the same
   submarket; per submarket the border shift is typically 45-90 m, 95th percentile 170-430 m, max 770 m.
 

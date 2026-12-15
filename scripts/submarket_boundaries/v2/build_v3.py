@@ -21,30 +21,31 @@ MOBILE = {"North Central Expressway": "N. Central|Expy", "Deep Ellum/East Dallas
 HINT = {"Dallas CBD": "SW", "Uptown/Turtle Creek": "E", "North Central Expressway": "E", "LBJ Freeway": "E", "West Love Field": "W", "Fort Worth CBD": "W"}
 G = {NAMES[int(k)]: shape(v) for k, v in ll.items()}; G = {n: G[n] for n in ORDER}
 # shades: look-alike blues are pushed as far apart on the map as possible (every pair scored by colour difference x closeness)
-PAL = ["#e3edf9", "#d0e1f4", "#bdd4ee", "#a5c9e4", "#b3c2e6", "#9db3d6", "#92b4df", "#7da7cd", "#6b97d1", "#4f82c0"]
+PAL = ["#e8f0fa", "#d3e3f5", "#bfd5ee", "#a6cbe3", "#b5c1e8", "#94b6e0", "#7fa8cc", "#6f9ad6", "#5687c6", "#3f74b5"]
 NS = len(PAL); rgb = [np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float) for c in PAL]
 dE = [[float(np.linalg.norm(rgb[i] - rgb[j])) for j in range(NS)] for i in range(NS)]
 adj = {a: [b for b in ORDER if b != a and G[a].buffer(0.002).intersects(G[b])] for a in ORDER}
 km = lambda a, b: G[a].distance(G[b]) * 100
-W = {(a, b): (60 if b in adj[a] else min(60, 1500 / (km(a, b) + 3) ** 2)) for a in ORDER for b in ORDER if a < b}
-NEAR = [(a, b) for (a, b) in W if b not in adj[a] and km(a, b) < 7]
-def score(sh):
-    used = [list(sh.values()).count(k) for k in range(NS)]
-    return (sum(w * min(dE[sh[a]][sh[b]], 70) for (a, b), w in W.items()) - 4000 * sum(dE[sh[a]][sh[b]] < 28 for a in ORDER for b in adj[a] if a < b) - 3000 * sum(dE[sh[a]][sh[b]] < 20 for (a, b) in NEAR)
-            - 5000 * sum(max(0, u - 2) for u in used) - 300 * sum(u == 0 for u in used)), used
-random.seed(11); best = None
-for rs in range(120):
-    sh = {n: random.randrange(NS) for n in ORDER}; cur = score(sh)[0]; moved = True
-    while moved:
-        moved = False
-        for n in ORDER:
-            for k in range(NS):
-                old = sh[n]; sh[n] = k; v = score(sh)[0]
-                if v > cur + 1e-9: cur = v; moved = True
-                else: sh[n] = old
-    if best is None or cur > best[0]: best = (cur, dict(sh), score(sh)[1])
-shade, used = best[1], best[2]
-print("same/near shade pairs (dE, km):", sorted([(round(dE[shade[a]][shade[b]]), round(km(a, b)), a, b) for (a, b) in W if dE[shade[a]][shade[b]] < 20], key=lambda t: t[1])[:6])
+# cost = sum over pairs of (how alike the two blues are) x (how close the two submarkets are); two submarkets per shade.
+n = len(ORDER); P = np.zeros((n, n)); S = np.array([[max(0.0, 1 - dE[i][j] / 75) ** 2 for j in range(NS)] for i in range(NS)])
+for i, a in enumerate(ORDER):
+    for j, b in enumerate(ORDER):
+        if i != j: P[i, j] = 50 if b in adj[a] else 50 / (1 + km(a, b) / 3) ** 2
+def cost(sh): return float((P * S[np.ix_(sh, sh)]).sum()) / 2
+random.seed(5); best = None
+for rs in range(40):
+    sh = np.array(random.sample([k % NS for k in range(n)], n)); cur = cost(sh); T = 20.0
+    for it in range(6000):
+        i, j = random.sample(range(n), 2)
+        if sh[i] == sh[j]: continue
+        sh[i], sh[j] = sh[j], sh[i]; c = cost(sh)
+        if c < cur or random.random() < np.exp((cur - c) / T): cur = c
+        else: sh[i], sh[j] = sh[j], sh[i]
+        T = max(0.05, T * 0.9988)
+    if best is None or cur < best[0]: best = (cur, sh.copy())
+shade = {a: int(best[1][i]) for i, a in enumerate(ORDER)}; used = [list(shade.values()).count(k) for k in range(NS)]
+pairs = [(round(dE[shade[a]][shade[b]]), round(km(a, b)), a, b) for i, a in enumerate(ORDER) for b in ORDER[i + 1:]]
+print("least colour difference between neighbours:", min(p for p in pairs if p[1] == 0)[:1], "| same-shade pairs (km apart):", sorted([(p[1], p[2], p[3]) for p in pairs if p[0] == 0]))
 rnd = lambda r: [[round(x, 4), round(y, 4)] for x, y in r.coords]
 subs = []
 for n in ORDER:
