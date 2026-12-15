@@ -12,7 +12,7 @@ D.subs.forEach(s=>s.p.forEach(p=>p[0].forEach(([x,y])=>{x0=Math.min(x0,x);x1=Mat
 const k=Math.cos((y0+y1)/2*Math.PI/180),gw=(x1-x0)*k,gh=y1-y0;
 function draw(){
   const w=Math.max(240,wrap.clientWidth),pad=6,sc=(w-2*pad)/gw,h=Math.round(gh*sc+2*pad);
-  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('height',h);svg.replaceChildren();
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);wrap.style.setProperty('--bw',w<420?1.6:3);wrap.style.setProperty('--rw',w<420?.8:1.3);svg.setAttribute('height',h);svg.replaceChildren();
   const X=x=>pad+(x-x0)*k*sc,Y=y=>pad+(y1-y)*sc;
   const dPoly=s=>s.p.map(p=>p.map(r=>'M'+r.map(c=>X(c[0]).toFixed(1)+','+Y(c[1]).toFixed(1)).join('L')+'Z').join('')).join('');
   const dRoads=D.roads.map(l=>'M'+l.map(c=>X(c[0]).toFixed(1)+','+Y(c[1]).toFixed(1)).join('L')).join('');

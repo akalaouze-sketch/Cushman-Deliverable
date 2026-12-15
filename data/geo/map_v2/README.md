@@ -18,6 +18,18 @@ Whole metro only, hover for a name, click or dropdown to highlight one submarket
 - Style: land `#CBD5DD`, white 2px borders, highways `#93A1AD` 1px, selected navy `#042743`,
   hover teal `#0093AD`, Arial.
 
+## v2.1: clean borders (current `index.html`)
+The smoothed borders still wobbled and ran beside, not on, the highways they follow. `clean.py`
+replaces `finish.py`: a shared border within about 650 m of a highway (for 1.2 km or more) is moved
+onto the highway line; everything else is straightened (Douglas-Peucker, 20 px, about 1 km);
+spikes under 40 degrees, overlaps and small gaps are removed. The outer frame is never snapped and
+airport outlines keep their shape. Result: `dfw_office_submarkets_clean.geojson`. Borders are 3 px
+white (1.6 px on phones), highways `#7F8E9B` 1.3 px, so a border on a highway reads as a cased road.
+15 landmark point-in-polygon checks pass. Trade-off: a border can sit up to about 1 km from the
+MarketBeat line; `dfw_office_submarkets_smooth.geojson` stays as the closer trace.
+Rebuild: `smooth.py` -> `mapshaper ... -simplify weighted interval=2.2 keep-shapes -o format=topojson no-quantization`
+-> `clean.py topo georef dfw_highways.json out.json 12 22 20` -> page data -> `head.html + data + tail.html`.
+
 ## Files
 | File | What |
 |---|---|

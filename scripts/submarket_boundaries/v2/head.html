@@ -3,7 +3,7 @@
 <title>Dallas/Fort Worth office submarkets</title>
 <meta name="claude:search" content="An interactive map of the Dallas/Fort Worth office submarkets. Hover a submarket to see its name, or click it or choose it from the dropdown to highlight it in navy against the highway network. A clean locator map with smooth outlines, a few highway shields and city labels, and no basemap.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1620);--ink:light-dark(#1a1a1a,#e8edf1);--mute:light-dark(#5c6672,#9aa7b3);--line:light-dark(#e2e7ee,#243342);--land:light-dark(#cbd5dd,#22323f);--edge:light-dark(#fff,#0c1620);--road:light-dark(#93a1ad,#52657a);--sel:light-dark(#042743,#7fc4d6);--selroad:light-dark(#ffffff,#0c1620);--teal:#0093ad;--pill:light-dark(#fff,#16232e)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1620);--ink:light-dark(#1a1a1a,#e8edf1);--mute:light-dark(#5c6672,#9aa7b3);--line:light-dark(#e2e7ee,#243342);--land:light-dark(#cbd5dd,#22323f);--edge:light-dark(#fff,#0c1620);--road:light-dark(#7f8e9b,#5d7186);--sel:light-dark(#042743,#7fc4d6);--selroad:light-dark(#ffffff,#0c1620);--teal:#0093ad;--pill:light-dark(#fff,#16232e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
@@ -15,10 +15,10 @@ select{font:16px Arial,sans-serif;min-height:44px;padding:0 10px;border:1px soli
 select:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
 #wrap{position:relative;border:1px solid var(--line)}
 svg{display:block;width:100%}
-.sm{fill:var(--land);stroke:var(--edge);stroke-width:2;stroke-linejoin:round;cursor:pointer;transition:fill .12s}
+.sm{fill:var(--land);stroke:var(--edge);stroke-width:var(--bw,3);stroke-linejoin:round;cursor:pointer;transition:fill .12s}
 .sm.on{fill:var(--sel)}
-.sm.hov{stroke:var(--teal);stroke-width:2.5}
-.rd{fill:none;stroke:var(--road);stroke-width:1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.sm.hov{stroke:var(--teal)}
+.rd{fill:none;stroke:var(--road);stroke-width:var(--rw,1.3);stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .rdsel{stroke:var(--selroad);stroke-opacity:.55}
 .co{pointer-events:none;font-family:Arial,Helvetica,sans-serif}
 .pill{fill:var(--pill);stroke:var(--mute);stroke-width:1}
@@ -34,6 +34,6 @@ small{display:block;margin-top:12px;font-size:13px;color:var(--mute)}
 <p>Hover for a name. Click a submarket, or choose one below, to highlight it.</p>
 <label for="pick">Submarket<select id="pick"></select></label>
 <div id="wrap"><svg id="map" role="img" aria-label="Map of Dallas/Fort Worth office submarkets"></svg><div id="tip"></div><div id="cap"></div></div>
-<small>Outlines traced from the Cushman &amp; Wakefield MarketBeat Office Q3 2026 submarket map and smoothed; approximate to about 150 to 300 m. Gray lines are freeways and tollways (Census TIGER 2024); each one runs to another highway or to the edge of the map. The two gaps are DFW Airport and Love Field.</small>
+<small>Submarkets follow the Cushman &amp; Wakefield MarketBeat Office Q3 2026 submarket map. This is a simplified locator map: a border that runs along a highway is drawn on that highway, and the rest are straightened, so a border can sit up to about 1 km from the source line. Gray lines are freeways and tollways (Census TIGER 2024). The two gaps are DFW Airport and Love Field.</small>
 </main>
 <script id="data" type="application/json">
