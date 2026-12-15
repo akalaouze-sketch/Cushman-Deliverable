@@ -21,7 +21,9 @@ Whole metro only, hover for a name, click or dropdown to highlight one submarket
 ## v3.1: two overviews (current `index.html`)
 - Dropdown: `Dallas/Fort Worth overview` (default, all 20 submarkets), `Dallas market overview`, then the
   13 Dallas submarkets in HPI order, then Southwest Dallas, Mid Cities and the Fort Worth submarkets.
-- Dallas view: frame bottom is pinned to the I-30 cutoff (lat 32.742); the 13 Dallas submarkets are
+- `Dallas market overview` is the default and first option; the CBD is pinned 65.5% across and 91.5% down the frame, as on the HPI map, which puts the bottom edge at about I-30;
+- On a submarket page, an airport in frame (DFW Airport, Love Field) is filled cream and labelled; the overviews leave airports plain.
+- Dallas view: the 13 Dallas submarkets are
   coloured and outlined, everything else is grey with grey highways. Dallas submarket pages zoom
   inside this map and go back to it; the other seven zoom inside the DFW map.
 - Zoom: every submarket fills about 60% of the frame, held between 1.35x and 3.6x of the Dallas view.

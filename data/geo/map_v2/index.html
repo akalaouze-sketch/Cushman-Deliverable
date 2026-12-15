@@ -6,7 +6,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1520);--ink:light-dark(#14202e,#e8edf1);--mute:light-dark(#5c6672,#9aa7b3);--line:light-dark(#dfe5ec,#243342);
 --sea:light-dark(#eceef1,#0e1924);--off:light-dark(#dcdfe4,#17222e);--offedge:light-dark(#f6f7f9,#0e1924);--edge:light-dark(#fff,#0b1520);--road:light-dark(#0b2e55,#c9d8e8);--roadoff:light-dark(#9aa5b3,#4a596b);--sel:light-dark(#042743,#f2f7fc);--selroad:light-dark(#fff,#0b1520);
 --b0:light-dark(#e8f0fa,#13263b);--b1:light-dark(#d3e3f5,#182f49);--b2:light-dark(#bfd5ee,#1d3958);--b3:light-dark(#a6cbe3,#1f4a66);--b4:light-dark(#b5c1e8,#2b3f70);--b5:light-dark(#94b6e0,#285080);--b6:light-dark(#7fa8cc,#2c6088);--b7:light-dark(#6f9ad6,#3566a3);--b8:light-dark(#5687c6,#3d73b0);--b9:light-dark(#3f74b5,#4a84c6);
---lab:light-dark(#0a2540,#e8f0f8);--labt:light-dark(#fff,#0a2540);--teal:#0093ad;--pill:light-dark(#fff,#13212e)}
+--airf:light-dark(#fff8e6,#2a2616);--lab:light-dark(#0a2540,#e8f0f8);--labt:light-dark(#fff,#0a2540);--teal:#0093ad;--pill:light-dark(#fff,#13212e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif;overflow-x:clip}
@@ -27,6 +27,7 @@ svg{display:block;width:100%;height:100%}
 .selol{fill:none;stroke:var(--edge);stroke-width:3;stroke-linejoin:round;pointer-events:none}
 .rd{fill:none;stroke:var(--road);stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .r1{stroke-width:var(--r1,3)}.r2{stroke-width:var(--r2,2)}
+.air{fill:var(--airf);stroke:var(--road);stroke-width:1.6;stroke-linejoin:round;pointer-events:none}.airt{fill:var(--road);font-weight:700;text-anchor:middle;paint-order:stroke;stroke:var(--airf);stroke-width:3px;stroke-linejoin:round}
 .rdoff{stroke:var(--roadoff)}.rdsel{stroke:var(--selroad)}
 .co{pointer-events:none;font-family:Arial,Helvetica,sans-serif}
 .lb{fill:var(--lab)}.lt{fill:var(--labt);font-weight:700;text-anchor:middle}
@@ -40,7 +41,7 @@ small{display:block;margin:10px auto 0;font-size:12px;color:var(--mute);max-widt
 @media(max-width:560px){#wrap{aspect-ratio:1.12}}
 @media print{#back,#tip,label{display:none!important}#wrap,header{width:100%}#wrap{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body><main>
-<header><h1><span>Office submarkets</span><b id="ttl">Dallas/Fort Worth overview</b></h1>
+<header><h1><span>Office submarkets</span><b id="ttl">Dallas market overview</b></h1>
 <label for="pick">View<select id="pick"></select></label></header>
 <div id="wrap"><svg id="map" role="img" aria-label="Map of Dallas/Fort Worth office submarkets"></svg><button id="back" type="button"></button><div id="tip"></div></div>
 <small>Submarkets follow the Cushman &amp; Wakefield MarketBeat Office Q3 2026 submarket map. Simplified locator map: a border that runs along a highway is drawn on that highway and the rest are straightened. Highways are the interstates and main state routes (Census TIGER 2024). The Dallas view stops at I-30.</small>
@@ -51,7 +52,7 @@ const D=JSON.parse(document.getElementById('data').textContent);
 const NS='http://www.w3.org/2000/svg',svg=document.getElementById('map'),wrap=document.getElementById('wrap'),tip=document.getElementById('tip'),pick=document.getElementById('pick'),back=document.getElementById('back'),ttl=document.getElementById('ttl');
 const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const K=Math.cos(32.9*Math.PI/180),BOX=D.box,NAME={dfw:'Dallas/Fort Worth overview',dal:'Dallas market overview'};
-pick.appendChild(new Option(NAME.dfw,'dfw'));pick.appendChild(new Option(NAME.dal,'dal'));
+pick.appendChild(new Option(NAME.dal,'dal'));pick.appendChild(new Option(NAME.dfw,'dfw'));
 const g1=document.createElement('optgroup');g1.label='Dallas submarkets';const g2=document.createElement('optgroup');g2.label='Fort Worth and other submarkets';
 D.subs.forEach((s,i)=>(s.d?g1:g2).appendChild(new Option(s.n,i)));pick.appendChild(g1);pick.appendChild(g2);
 const bb=ps=>{let b=[1e9,1e9,-1e9,-1e9];ps.forEach(p=>p[0].forEach(([x,y])=>{b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]}));return b};
@@ -59,7 +60,10 @@ const un=(a,s)=>[Math.min(a[0],s.b[0]),Math.min(a[1],s.b[1]),Math.max(a[2],s.b[2
 D.subs.forEach(s=>{s.b=bb(s.p);s.b0=bb([s.p[0]])});
 const ALL=D.subs.reduce(un,[1e9,1e9,-1e9,-1e9]),DAL=D.subs.filter(s=>s.d).reduce(un,[1e9,1e9,-1e9,-1e9]);DAL[1]=D.cut;
 const cv=document.createElement('canvas').getContext('2d');
-let cur='dfw',W=600,H=460,view=null,anim=0;      // cur: 'dfw', 'dal' or a submarket index
+const CBD=D.subs.find(s=>s.n==='Dallas CBD');
+// airports: the two gaps inside the metro outline; highlighted only on a submarket page that has one in frame
+const AIR=D.oa.flatMap(p=>p.slice(1)).map(r=>{const b=bb([[r]]);return{r,b,a:(b[2]-b[0])*(b[3]-b[1])}}).sort((x,y)=>y.a-x.a).slice(0,2).map((o,i)=>({...o,n:i?'Love Field':'DFW Airport'}));
+let cur='dal',W=600,H=460,view=null,anim=0;      // cur: 'dfw', 'dal' or a submarket index
 const isSub=()=>typeof cur==='number',parent=()=>isSub()?(D.subs[cur].d?'dal':'dfw'):cur;
 // a view is a centre and a scale (px per degree of latitude), kept inside the highway data
 function fit(b,fill){return{cx:(b[0]+b[2])/2,cy:(b[1]+b[3])/2,sc:Math.min(W/((b[2]-b[0])*K),H/(b[3]-b[1]))*fill}}
@@ -68,7 +72,9 @@ function clampV(v){const hw=W/(2*K*v.sc),hh=H/(2*v.sc);
   v.cy=(2*hh>=BOX[3]-BOX[1])?(BOX[1]+BOX[3])/2:Math.max(BOX[1]+hh,Math.min(BOX[3]-hh,v.cy));return v}
 function target(){
   if(cur==='dfw')return clampV(fit(ALL,.96));
-  const dal=fit(DAL,.97);dal.cy=D.cut+H/(2*dal.sc);       // frame bottom sits on the I-30 cutoff
+  // Dallas view: the CBD sits where it does on the HPI map (65.5% across, 91.5% down), at the largest scale that keeps every Dallas submarket in frame
+  const c=CBD.a,fx=.655,fy=.915,pd=.02,sc=Math.min((fx-pd)*W/((c[0]-DAL[0])*K),(1-fx-pd)*W/((DAL[2]-c[0])*K),(fy-pd)*H/(DAL[3]-c[1]));
+  const dal={sc,cx:c[0]+(.5-fx)*W/(K*sc),cy:c[1]-(.5-fy)*H/sc};
   if(cur==='dal')return clampV(dal);
   // every submarket zooms the same way: it fills about 60% of the frame, held between 1.35x and 3.6x of the Dallas view
   const b=D.subs[cur].b,v=fit(b,.6),lo=dal.sc*1.35,hi=dal.sc*3.6;v.sc=Math.min(Math.max(v.sc,lo),hi,fit(b,.86).sc);return clampV(v)}
@@ -87,6 +93,8 @@ function paint(v,labels){
   mk('path',{class:'ol',d:OL.map(p=>p.map(ring).join('')).join('')});
   const gR=mk('g',{'clip-path':'url(#actclip)'});mk('path',{class:'rd r2',d:d2},gR);mk('path',{class:'rd r1',d:d1},gR);
   if(sel>=0){const dS=dPoly(D.subs[sel]);mk('path',{class:'selol',d:dS});const c2=mk('clipPath',{id:'selclip'});mk('path',{d:dS,'clip-rule':'evenodd'},c2);const g=mk('g',{'clip-path':'url(#selclip)'});mk('path',{class:'rd r2 rdsel',d:d2},g);mk('path',{class:'rd r1 rdsel',d:d1},g)}
+  const airIn=sel<0?[]:AIR.filter(o=>X(o.b[2])>20&&X(o.b[0])<W-20&&Y(o.b[1])>20&&Y(o.b[3])<H-20);
+  airIn.forEach(o=>mk('path',{class:'air',d:ring(o.r)}));
   if(!labels)return;
   // road segments in view, for keeping labels off the highways
   const SG=[];R.forEach(r=>{for(let i=1;i<r.q.length;i++){const a=r.q[i-1],b=r.q[i];if(Math.max(a[0],b[0])<0||Math.min(a[0],b[0])>W||Math.max(a[1],b[1])<0||Math.min(a[1],b[1])>H)continue;SG.push([a[0],a[1],b[0],b[1]])}});
@@ -95,6 +103,8 @@ function paint(v,labels){
     const inn=(x,y)=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];
     if(inn(s[0],s[1])||inn(s[2],s[3])||cross(s[0],s[1],s[2],s[3],b[0],b[1],b[2],b[1])||cross(s[0],s[1],s[2],s[3],b[2],b[1],b[2],b[3])||cross(s[0],s[1],s[2],s[3],b[2],b[3],b[0],b[3])||cross(s[0],s[1],s[2],s[3],b[0],b[3],b[0],b[1]))n++}return n};
   const gC=mk('g',{class:'co'}),placed=[],hit=(b,m)=>placed.some(q=>b[0]<q[2]+m&&b[2]>q[0]-m&&b[1]<q[3]+m&&b[3]>q[1]-m),inside=b=>b[0]>=4&&b[1]>=4&&b[2]<=W-4&&b[3]<=H-4;
+  airIn.forEach(o=>{const x=Math.max(60,Math.min(W-60,X((o.b[0]+o.b[2])/2))),y=Math.max(20,Math.min(H-20,Y((o.b[1]+o.b[3])/2))),F=small?9:11.5;cv.font=`700 ${F}px Arial`;const t='\u2708 '+o.n,w=cv.measureText(t).width+8;
+    placed.push([x-w/2,y-F,x+w/2,y+F*.6]);mk('text',{class:'airt',x,y:y+F*.36,'font-size':F},gC).textContent=t});
   const pt=svg.createSVGPoint(),inFill=(i,x,y)=>{pt.x=x;pt.y=y;return PE[i].isPointInFill(pt)};
   const fs=small?8.5:(W<700?11:13),area=s=>(s.b0[2]-s.b0[0])*(s.b0[3]-s.b0[1]);
   const order=D.subs.map((s,i)=>i).filter(i=>act(D.subs[i])).sort((a,b)=>(a===sel?-1:b===sel?1:0)||(area(D.subs[a])-area(D.subs[b])));
