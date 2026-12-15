@@ -1,0 +1,39 @@
+</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent);
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('map'),wrap=document.getElementById('wrap'),tip=document.getElementById('tip'),cap=document.getElementById('cap'),pick=document.getElementById('pick');
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+let sel=-1;
+const names=D.subs.map((s,i)=>[s.n,i]).sort((a,b)=>a[0].localeCompare(b[0]));
+pick.appendChild(new Option('All submarkets',-1));names.forEach(([n,i])=>pick.appendChild(new Option(n,i)));
+// bounds; longitude squeezed by cos(latitude) so the metro is not stretched
+let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+D.subs.forEach(s=>s.p.forEach(p=>p[0].forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)})));
+const k=Math.cos((y0+y1)/2*Math.PI/180),gw=(x1-x0)*k,gh=y1-y0;
+function draw(){
+  const w=Math.max(240,wrap.clientWidth),pad=6,sc=(w-2*pad)/gw,h=Math.round(gh*sc+2*pad);
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('height',h);svg.replaceChildren();
+  const X=x=>pad+(x-x0)*k*sc,Y=y=>pad+(y1-y)*sc;
+  const dPoly=s=>s.p.map(p=>p.map(r=>'M'+r.map(c=>X(c[0]).toFixed(1)+','+Y(c[1]).toFixed(1)).join('L')+'Z').join('')).join('');
+  const dRoads=D.roads.map(l=>'M'+l.map(c=>X(c[0]).toFixed(1)+','+Y(c[1]).toFixed(1)).join('L')).join('');
+  const gF=mk('g',{}),paths=D.subs.map((s,i)=>mk('path',{class:'sm'+(i===sel?' on':''),d:dPoly(s),'fill-rule':'evenodd','data-i':i},gF));
+  if(sel>=0)gF.appendChild(paths[sel]);
+  const all=mk('clipPath',{id:'metroclip'});mk('path',{d:D.outline.map(r=>'M'+r.map(c=>X(c[0]).toFixed(1)+','+Y(c[1]).toFixed(1)).join('L')+'Z').join('')},all);mk('path',{class:'rd',d:dRoads,'clip-path':'url(#metroclip)'});
+  if(sel>=0){const cp=mk('clipPath',{id:'selclip'});mk('path',{d:dPoly(D.subs[sel]),'clip-rule':'evenodd'},cp);mk('path',{class:'rd rdsel',d:dRoads,'clip-path':'url(#selclip)'})}
+  const small=w<420,fs=small?9.5:11.5,gC=mk('g',{class:'co'});
+  D.call.forEach(c=>{const x=X(c.c[0]),y=Y(c.c[1]);
+    if(c.t==='s'){const pw=c.l.length*fs*.62+9,ph=fs+6;mk('rect',{class:'pill',x:x-pw/2,y:y-ph/2,width:pw,height:ph,rx:3},gC);mk('text',{class:'st',x,y:y+fs*.36,'font-size':fs},gC).textContent=c.l}
+    else if(c.t==='c'||c.t==='b'){mk('text',{class:'pt',x,y:y+fs*(c.t==='b'?1.15:.36),'font-size':fs,'text-anchor':'middle'},gC).textContent=c.l}
+    else{mk('circle',{class:'dot',cx:x,cy:y,r:small?2.4:3},gC);const right=x<w*.7;mk('text',{class:'pt',x:x+(right?6:-6),y:y+fs*.36,'font-size':fs+1,'text-anchor':right?'start':'end'},gC).textContent=c.l}});
+  cap.textContent=sel>=0?D.subs[sel].n:'Dallas/Fort Worth · 20 office submarkets';
+}
+function choose(i){sel=i;pick.value=i;draw()}
+svg.addEventListener('click',e=>{const t=e.target.closest('.sm');if(t){const i=+t.dataset.i;choose(i===sel?-1:i)}});
+svg.addEventListener('mousemove',e=>{const t=e.target.closest('.sm');svg.querySelectorAll('.hov').forEach(n=>n.classList.remove('hov'));
+  if(!t){tip.style.display='none';return}
+  t.classList.add('hov');const r=wrap.getBoundingClientRect();tip.textContent=D.subs[+t.dataset.i].n;tip.style.display='block';
+  tip.style.left=Math.max(70,Math.min(r.width-70,e.clientX-r.left))+'px';tip.style.top=Math.max(34,e.clientY-r.top)+'px'});
+svg.addEventListener('mouseleave',()=>{tip.style.display='none';svg.querySelectorAll('.hov').forEach(n=>n.classList.remove('hov'))});
+pick.addEventListener('change',()=>choose(+pick.value));
+const ro=new ResizeObserver(draw);ro.observe(wrap);draw();
+}</script></body></html>
