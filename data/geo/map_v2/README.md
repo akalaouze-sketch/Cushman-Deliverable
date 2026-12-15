@@ -18,7 +18,23 @@ Whole metro only, hover for a name, click or dropdown to highlight one submarket
 - Style: land `#CBD5DD`, white 2px borders, highways `#93A1AD` 1px, selected navy `#042743`,
   hover teal `#0093AD`, Arial.
 
-## v2.1: clean borders (current `index.html`)
+## v3: Dallas-only map (current `index.html`)
+Modeled on the HPI Q3 2026 Dallas report map. Dallas side only: 14 of the 20 C&W submarkets (the five
+Fort Worth ones and Mid Cities are left out). Dropdown is `Market overview` then the submarkets in HPI
+order (CBD first, then north); Deep Ellum/East Dallas and Southwest Dallas, which HPI does not cover, go last.
+- Each submarket has its own blue shade (7-step ramp, neighbours at least 2 steps apart).
+- Highways: interstates (3 px) and ten main routes (2 px): US 75, DNT, PGBT, SH 121, 183, 114, 360,
+  US 67, 175, 80. Built by `roads3.py` from TIGER names over a box wider than any view, so every line
+  runs to another highway or the frame (`open ends: []`). Borders are re-snapped to this network.
+- Overview labels every submarket in a navy box (small ones beside the shape with a leader); shields
+  are placed where they do not hit a label. No airport labels.
+- Picking a submarket zooms so it fills about half the frame (never tighter than about 12 km tall),
+  turns it navy, and labels the neighbours still in view.
+- Files: `dallas_page_data.json` (what the page embeds), `dallas_highways.json`; scripts
+  `roads3.py`, `clean.py`, `build_v3.py`, `v3_template.html` (`/*DATA*/` is replaced by the page data).
+- 15 landmark point-in-polygon checks pass on the re-snapped shapes.
+
+## v2.1: clean borders
 The smoothed borders still wobbled and ran beside, not on, the highways they follow. `clean.py`
 replaces `finish.py`: a shared border within about 650 m of a highway (for 1.2 km or more) is moved
 onto the highway line; everything else is straightened (Douglas-Peucker, 20 px, about 1 km);
