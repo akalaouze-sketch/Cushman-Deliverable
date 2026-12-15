@@ -5,7 +5,7 @@ from shapely.geometry import LineString, Point, box
 from shapely.ops import linemerge, unary_union, nearest_points
 from pyproj import Transformer
 shp, out = sys.argv[1], sys.argv[2]
-BOX = (-97.48, 32.54, -96.42, 33.25)                      # data edge (lon/lat)
+BOX = (-97.66, 32.47, -96.38, 33.29)                      # data edge (lon/lat)
 tr = Transformer.from_crs(4326, 32614, always_xy=True); inv = Transformer.from_crs(32614, 4326, always_xy=True)
 F = lambda g: shapely.transform(g, lambda c: np.c_[tr.transform(c[:, 0], c[:, 1])])
 B = lambda g: shapely.transform(g, lambda c: np.c_[inv.transform(c[:, 0], c[:, 1])])

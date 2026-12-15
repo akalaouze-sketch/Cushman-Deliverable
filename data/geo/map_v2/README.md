@@ -18,7 +18,21 @@ Whole metro only, hover for a name, click or dropdown to highlight one submarket
 - Style: land `#CBD5DD`, white 2px borders, highways `#93A1AD` 1px, selected navy `#042743`,
   hover teal `#0093AD`, Arial.
 
-## v3: Dallas-only map (current `index.html`)
+## v3.1: two overviews (current `index.html`)
+- Dropdown: `Dallas/Fort Worth overview` (default, all 20 submarkets), `Dallas market overview`, then the
+  13 Dallas submarkets in HPI order, then Southwest Dallas, Mid Cities and the Fort Worth submarkets.
+- Dallas view: frame bottom is pinned to the I-30 cutoff (lat 32.742); the 13 Dallas submarkets are
+  coloured and outlined, everything else is grey with grey highways. Dallas submarket pages zoom
+  inside this map and go back to it; the other seven zoom inside the DFW map.
+- Zoom: every submarket fills about 60% of the frame, held between 1.35x and 3.6x of the Dallas view.
+- Labels sit inside the submarket at the spot nearest its middle that is clear of highways; a
+  submarket too small for its label gets the box beside it with a leader. No PGBT shield.
+- Selected: navy, white outline, the rest at half strength.
+- 10 blues, look-alikes never adjacent and never within 7 km.
+- Check against the MarketBeat trace (`dfw_labels_filled.npy`): 98.6% of the area is in the same
+  submarket; per submarket the border shift is typically 45-90 m, 95th percentile 170-430 m, max 770 m.
+
+## v3: Dallas-only map (superseded)
 Modeled on the HPI Q3 2026 Dallas report map. Dallas side only: 14 of the 20 C&W submarkets (the five
 Fort Worth ones and Mid Cities are left out). Dropdown is `Market overview` then the submarkets in HPI
 order (CBD first, then north); Deep Ellum/East Dallas and Southwest Dallas, which HPI does not cover, go last.
